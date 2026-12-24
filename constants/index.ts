@@ -102,15 +102,6 @@ export const PROJECTS: Project[] = [
     featured: true
   },
   {
-    id: "stratos-f1",
-    title: "STRATOS.f1",
-    description: "F1 race replay & telemetry desktop app — replay any race from 2018–2026 with all 20 cars live on the circuit layout. Click any car for a full telemetry HUD with real-time gaps, tyre strategy, and driver data.",
-    image: "/projects/stratos.png",
-    technologies: ["Python", "Python Arcade", "PySide6", "FastF1", "pandas", "NumPy", "SciPy", "matplotlib"],
-    githubUrl: "https://github.com/NamanGaonkar/STRATOS.f1",
-    featured: true
-  },
-  {
     id: "civiclens-ai",
     title: "Locality-AI",
     description: "AI-powered civic monitoring platform leveraging computer vision and machine learning to analyze and improve urban infrastructure.",
@@ -121,13 +112,30 @@ export const PROJECTS: Project[] = [
     featured: true
   },
   {
-    id: "trackify",
-    title: "Trackify",
-    description: "A modern, lightweight team workspace and project management application built for seamless workflow coordination with full-stack authentication, email verification, role-based onboarding, and real-time database synchronization.",
-    image: "/projects/Trackify.png",
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vercel"],
-    githubUrl: "https://github.com/NamanGaonkar/Trackify",
-    liveUrl: "https://trackify-xi-five.vercel.app/",
+    id: "chatbot-jarvis",
+    title: "J.A.R.V.I.S",
+    description: "Intelligent conversational AI assistant built with advanced NLP, capable of context-aware interactions and task automation.",
+    image: "/projects/jarvis.png",
+    technologies: ["Python", "NLP", "React"],
+    githubUrl: "https://github.com/NamanGaonkar/J.A.R.V.I.S-A.i-",
+    featured: true
+  },
+  {
+    id: "stratos-f1",
+    title: "STRATOS.f1",
+    description: "F1 race replay & telemetry desktop app — replay any race from 2018–2026 with all 20 cars live on the circuit layout. Click any car for a full telemetry HUD with real-time gaps, tyre strategy, and driver data.",
+    image: "/projects/stratos.png",
+    technologies: ["Python", "Python Arcade", "PySide6", "FastF1", "pandas", "NumPy", "SciPy", "matplotlib"],
+    githubUrl: "https://github.com/NamanGaonkar/STRATOS.f1",
+    featured: true
+  },
+  {
+    id: "vortex-holomap",
+    title: "Vortex HoloMap",
+    description: "Real-time local network discovery and visualization tool that discovers live devices, renders network topology in an interactive 2D map, shows device details, tracks traffic activity, and supports traceroute directly from the UI.",
+    image: "/projects/vortexholomap.png",
+    technologies: ["React", "Vite", "Flask", "Flask-SocketIO", "Scapy", "Tailwind CSS", "Socket.IO", "Framer Motion"],
+    githubUrl: "https://github.com/NamanGaonkar/Vortex-HOLOMAP",
     featured: true
   },
   {
@@ -138,6 +146,16 @@ export const PROJECTS: Project[] = [
     technologies: ["Next.js", "React", "Supabase", "PostgreSQL", "Tailwind CSS", "TypeScript"],
     githubUrl: "",
     liveUrl: "https://nrg-industries-internship-project-i.vercel.app/",
+    featured: true
+  },
+  {
+    id: "trackify",
+    title: "Trackify",
+    description: "A modern, lightweight team workspace and project management application built for seamless workflow coordination with full-stack authentication, email verification, role-based onboarding, and real-time database synchronization.",
+    image: "/projects/Trackify.png",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "Supabase", "PostgreSQL", "Vercel"],
+    githubUrl: "https://github.com/NamanGaonkar/Trackify",
+    liveUrl: "https://trackify-xi-five.vercel.app/",
     featured: true
   },
   {
@@ -159,6 +177,15 @@ export const PROJECTS: Project[] = [
     featured: true
   },
   {
+    id: "smoke-detector",
+    title: "IoT Fire & Smoke Detector",
+    description: "IoT-based safety system built with Arduino and ESP32 featuring real-time smoke detection, automatic alerts via email and mobile notifications to fire departments and homeowners. Includes smoke sensor, buzzer, motor driver, and 16x2 display for immediate response and safety action.",
+    image: "/projects/smoke.png",
+    technologies: ["Arduino", "ESP32", "IoT", "C++", "Sensors"],
+    githubUrl: "",
+    featured: false
+  },
+  {
     id: "cypher-wav",
     title: "CYPHER.WAV",
     description: "Cyberpunk-inspired standalone desktop music streamer with instant search and real-time playback, built with a custom PyQt6 interface and threaded background processing.",
@@ -166,7 +193,7 @@ export const PROJECTS: Project[] = [
     technologies: ["Python 3", "PyQt6", "PyQt6 Multimedia", "yt-dlp", "QThreads", "QSS", "Mutagen/JSON"],
     githubUrl: "https://github.com/NamanGaonkar/CYPHER.WAV",
     liveUrl: "https://drive.google.com/file/d/18kY3kNcaEbP6YSQT9huXMKu8OxtuXpUb/view?usp=sharing",
-    featured: true
+    featured: false
   },
   {
     id: "clipstack",
@@ -175,7 +202,7 @@ export const PROJECTS: Project[] = [
     image: "/projects/clipstack.png",
     technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion", "Lucide React", "Supabase"],
     githubUrl: "",
-    featured: true
+    featured: false
   },
   {
     id: "mindcare-ai",
@@ -184,7 +211,7 @@ export const PROJECTS: Project[] = [
     image: "/projects/mindcare.png",
     technologies: ["Next.js", "AI/ML", "Node.js", "MongoDB"],
     githubUrl: "https://github.com/NamanGaonkar/MindCareAi",
-    featured: true
+    featured: false
   },
   {
     id: "vitemate",
@@ -196,24 +223,6 @@ export const PROJECTS: Project[] = [
     featured: false
   },
   {
-    id: "chatbot-jarvis",
-    title: "J.A.R.V.I.S",
-    description: "Intelligent conversational AI assistant built with advanced NLP, capable of context-aware interactions and task automation.",
-    image: "/projects/jarvis.png",
-    technologies: ["Python", "NLP", "React"],
-    githubUrl: "https://github.com/NamanGaonkar/J.A.R.V.I.S-A.i-",
-    featured: false
-  },
-  {
-    id: "smoke-detector",
-    title: "IoT Fire & Smoke Detector",
-    description: "IoT-based safety system built with Arduino and ESP32 featuring real-time smoke detection, automatic alerts via email and mobile notifications to fire departments and homeowners. Includes smoke sensor, buzzer, motor driver, and 16x2 display for immediate response and safety action.",
-    image: "/projects/smoke.png",
-    technologies: ["Arduino", "ESP32", "IoT", "C++", "Sensors"],
-    githubUrl: "",
-    featured: false
-  },
-  {
     id: "expense-tracker",
     title: "Expense Tracker",
     description: "A modern, full-featured web application for tracking expenses, managing budgets, and achieving financial goals. Built with PHP, MySQL, Chart.js, and vanilla JavaScript with a beautiful responsive UI.",
@@ -221,15 +230,6 @@ export const PROJECTS: Project[] = [
     technologies: ["PHP", "MySQL", "Chart.js", "JavaScript", "HTML/CSS"],
     githubUrl: "https://github.com/NamanGaonkar/Expense-Tracker",
     featured: false
-  },
-  {
-    id: "vortex-holomap",
-    title: "Vortex HoloMap",
-    description: "Real-time local network discovery and visualization tool that discovers live devices, renders network topology in an interactive 2D map, shows device details, tracks traffic activity, and supports traceroute directly from the UI.",
-    image: "/projects/vortexholomap.png",
-    technologies: ["React", "Vite", "Flask", "Flask-SocketIO", "Scapy", "Tailwind CSS", "Socket.IO", "Framer Motion"],
-    githubUrl: "https://github.com/NamanGaonkar/Vortex-HOLOMAP",
-    featured: true
   }
 ];
 

@@ -1,16 +1,51 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ArrowDownRight, Mail } from 'lucide-react';
+import { ArrowDownRight, Mail, Camera, CameraOff } from 'lucide-react';
 import { PERSONAL_INFO } from '@/constants';
+import { WebcamPixelGrid } from '@/components/ui/webcam-pixel-grid';
+import { useTheme } from '@/components/ThemeProvider';
 
 export default function Hero() {
+  const { theme } = useTheme();
+  const [camMounted, setCamMounted] = useState(true);
+  const [showCam, setShowCam] = useState(true);
+  const [camReady, setCamReady] = useState(false);
+
+  // Stable callbacks so WebcamPixelGrid never re-initializes on parent re-renders
+  const handleWebcamReady = useCallback(() => {
+    setCamReady(true);
+  }, []);
+
+  const handleWebcamError = useCallback(() => {
+    setCamReady(false);
+    setCamMounted(false);
+    setShowCam(false);
+  }, []);
+
+  const isCamVisible = camMounted && showCam && camReady;
+
+  const handleToggleBg = () => {
+    if (!camMounted) {
+      setCamMounted(true);
+      setShowCam(true);
+    } else {
+      setShowCam((prev) => !prev);
+    }
+  };
+
   return (
     <section className="relative lg:min-h-screen flex flex-col justify-center overflow-hidden border-b border-border bg-bg">
-      {/* Desktop Full-bleed Portrait Background — hidden on mobile so text never covers face */}
+      {/* Desktop Portrait Fallback + Live Webcam Pixel Grid */}
       <div className="hidden lg:block absolute inset-0 z-0 overflow-hidden">
-        <div className="relative w-full h-full lg:scale-[1.22] lg:translate-x-[8%] xl:translate-x-[9%] origin-center">
+        {/* Base portrait photo (crossfades smoothly with webcam grid) */}
+        <div
+          className={`relative w-full h-full lg:scale-[1.22] lg:translate-x-[8%] xl:translate-x-[9%] origin-center transition-opacity duration-700 ease-in-out ${
+            isCamVisible ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           <Image
             src="/naman-hero.jpg"
             alt="Naman Gaonkar portrait"
@@ -20,6 +55,34 @@ export default function Hero() {
             className="object-cover object-[50%_20%]"
           />
         </div>
+
+        {/* Live Webcam Pixel Grid — kept mounted once active for instant crossfade */}
+        {camMounted && (
+          <div
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none ${
+              isCamVisible ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <WebcamPixelGrid
+              gridCols={60}
+              gridRows={40}
+              maxElevation={50}
+              motionSensitivity={0.25}
+              elevationSmoothing={0.2}
+              colorMode="webcam"
+              backgroundColor={theme === 'dark' ? '#09090b' : '#fafafa'}
+              mirror={true}
+              gapRatio={0.05}
+              invertColors={false}
+              darken={theme === 'dark' ? 0.55 : 0.15}
+              borderColor={theme === 'dark' ? '#ffffff' : '#09090b'}
+              borderOpacity={0.06}
+              className="w-full h-full"
+              onWebcamReady={handleWebcamReady}
+              onWebcamError={handleWebcamError}
+            />
+          </div>
+        )}
 
         {/* Light Mode Smooth Feather */}
         <div
@@ -131,6 +194,24 @@ export default function Hero() {
               <Mail className="w-4 h-4 text-signal" />
               <span>Get in touch</span>
             </a>
+            <button
+              type="button"
+              onClick={handleToggleBg}
+              aria-label={isCamVisible ? 'Switch to portrait background' : 'Enable live webcam pixel grid'}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border bg-surface/90 backdrop-blur-md text-xs font-medium text-fg-muted hover:text-fg hover:border-signal/50 transition-colors"
+            >
+              {isCamVisible ? (
+                <>
+                  <Camera className="w-3.5 h-3.5 text-signal" />
+                  <span>Cam BG</span>
+                </>
+              ) : (
+                <>
+                  <CameraOff className="w-3.5 h-3.5" />
+                  <span>Photo BG</span>
+                </>
+              )}
+            </button>
           </div>
         </motion.div>
       </div>

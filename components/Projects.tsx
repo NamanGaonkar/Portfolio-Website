@@ -60,7 +60,7 @@ const STATUS_MAP: Record<string, StatusMeta> = {
   vitemate: { label: 'Archived', dot: 'bg-zinc-400' },
 };
 
-const FEATURED_DEFAULT_COUNT = 7;
+const FEATURED_DEFAULT_COUNT = 8;
 
 function StatusPill({ id }: { id: string }) {
   const status = STATUS_MAP[id];
