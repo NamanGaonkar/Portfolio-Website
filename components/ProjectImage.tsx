@@ -8,19 +8,21 @@ interface ProjectImageProps {
   alt: string;
   /** Responsive size hint — keep accurate or the browser over-fetches on shelves */
   sizes?: string;
+  className?: string;
 }
 
 export default function ProjectImage({
   src,
   alt,
   sizes = '(max-width: 768px) 100vw, 50vw',
+  className = '',
 }: ProjectImageProps) {
   const [imageError, setImageError] = useState(false);
 
   if (imageError) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-gray-900 to-black">
-        <div className="text-6xl opacity-20">💡</div>
+      <div className="absolute inset-0 flex items-center justify-center bg-surface-subtle">
+        <span className="font-mono text-xs text-fg-subtle">No preview</span>
       </div>
     );
   }
@@ -30,9 +32,9 @@ export default function ProjectImage({
       src={src}
       alt={alt}
       fill
-      className="object-cover"
+      className={`object-cover ${className}`}
       sizes={sizes}
-      quality={72}
+      quality={75}
       loading="lazy"
       onError={() => setImageError(true)}
     />

@@ -1,34 +1,23 @@
-import Navbar from '@/components/Navbar'
-import Hero from '@/components/Hero'
-import Projects from '@/components/Projects'
-import Skills from '@/components/Skills'
-import Experience from '@/components/Experience'
-import Education from '@/components/Education'
-import Contact from '@/components/Contact'
-import Footer from '@/components/Footer'
-import AnimatedBackground from '@/components/AnimatedBackground'
+import Navbar from '@/components/Navbar';
+import Hero from '@/components/Hero';
+import BentoOverview from '@/components/BentoOverview';
+import Projects from '@/components/Projects';
+import ExperienceEducation from '@/components/ExperienceEducation';
+import Contact from '@/components/Contact';
+import Footer from '@/components/Footer';
 
 export default function Home() {
   return (
-    <main className="relative isolation-isolate">
-      {/* Animated Background */}
-      <div className="fixed inset-0 -z-10 w-screen h-screen overflow-hidden">
-        <AnimatedBackground />
-      </div>
-
-      {/* Navigation */}
+    <main className="min-h-screen bg-bg text-fg">
       <Navbar />
-
-      {/* Sections */}
       <div id="home">
         <Hero />
       </div>
       <Projects />
-      <Skills />
-      <Experience />
-      <Education />
+      <BentoOverview />
+      <ExperienceEducation />
       <Contact />
       <Footer />
     </main>
-  )
+  );
 }

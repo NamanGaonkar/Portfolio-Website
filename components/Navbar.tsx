@@ -1,16 +1,15 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Menu, X, Sun, Moon, ArrowUpRight } from 'lucide-react';
 import { SOCIAL_LINKS } from '@/constants';
+import { useTheme } from './ThemeProvider';
 
 const navItems = [
-  { name: 'Home', href: '#home' },
   { name: 'Projects', href: '#projects' },
-  { name: 'Skills', href: '#skills' },
+  { name: 'About', href: '#about' },
   { name: 'Experience', href: '#experience' },
-  { name: 'Education', href: '#education' },
   { name: 'Contact', href: '#contact' },
 ];
 
@@ -18,145 +17,161 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-
-      // Update active section based on scroll position
-      const sections = navItems.map(item => item.href.slice(1));
-      
-      // Check from bottom to top to prioritize lower sections
-      let currentSection = 'home';
+      setIsScrolled(window.scrollY > 24);
+      const sections = ['home', ...navItems.map((item) => item.href.slice(1))];
+      let current = 'home';
       for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          // If section top is above the middle of viewport, this is the active section
-          if (rect.top <= window.innerHeight / 2) {
-            currentSection = section;
+        const el = document.getElementById(sections[i]);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= window.innerHeight * 0.45) {
+            current = sections[i];
             break;
           }
         }
       }
-      setActiveSection(currentSection);
+      setActiveSection(current);
     };
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Call once on mount
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const scrollToSection = (href: string) => {
-    const element = document.getElementById(href.slice(1));
-    if (element) {
-      const navbarHeight = 55;
-      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      const offsetPosition = elementPosition - navbarHeight;
-      
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-      setIsMobileMenuOpen(false);
+    const wasMobileOpen = isMobileMenuOpen;
+    setIsMobileMenuOpen(false);
+
+    const performScroll = () => {
+      const el = document.getElementById(href.slice(1));
+      if (!el) return;
+      const offset = 72;
+      const top = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+
+    if (wasMobileOpen) {
+      setTimeout(performScroll, 60);
+    } else {
+      performScroll();
     }
   };
 
   return (
-    <>
-      <motion.nav
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8"
-      >
-        {/* Desktop Navigation */}
-        <div className={`hidden md:flex transition-all duration-300 glass-effect border-t-0 ${
-          isScrolled ? 'shadow-lg shadow-black/60' : ''
-        } px-6 py-3 w-full justify-center`}>
-          <div className="flex items-center space-x-2">
-            {navItems.map((item) => (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 border-b ${
+        isScrolled
+          ? 'bg-bg/90 backdrop-blur-md border-border shadow-sm'
+          : 'bg-bg/70 backdrop-blur-md border-border/50'
+      }`}
+    >
+      <div className="site-container px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        {/* Wordmark */}
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection('#home');
+          }}
+          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-fg hover:opacity-80 transition-opacity"
+        >
+          <span className="w-2 h-2 rounded-full bg-signal" />
+          <span>Naman Gaonkar</span>
+        </a>
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.href.slice(1);
+            return (
               <button
                 key={item.name}
                 onClick={() => scrollToSection(item.href)}
-                className={`relative px-5 py-2 text-sm font-medium tracking-wide transition-all duration-300 whitespace-nowrap ${
-                  activeSection === item.href.slice(1)
-                    ? 'text-white'
-                    : 'text-white/60 hover:text-white/90'
+                className={`px-3.5 py-1.5 text-sm rounded-lg transition-colors ${
+                  isActive
+                    ? 'text-fg font-medium bg-surface-subtle'
+                    : 'text-fg/75 hover:text-fg hover:bg-surface-subtle/60'
                 }`}
               >
-                {activeSection === item.href.slice(1) && (
-                  <motion.div
-                    layoutId="activeSection"
-                    className="absolute inset-0 bg-[#ff6b1a]/12 border border-[#ff6b1a]/55"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10">{item.name}</span>
+                {item.name}
               </button>
-            ))}
-            <a
-              href={SOCIAL_LINKS.resume}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ml-2 inline-flex items-center justify-center px-4 py-2 text-sm font-semibold tracking-wide bg-[#ff6b1a] text-black rounded-lg hover:bg-[#ffc247] transition-colors whitespace-nowrap"
-            >
-              Download Resume
-            </a>
-          </div>
-        </div>
+            );
+          })}
+        </nav>
 
-        {/* Mobile: Icon only (no top bar container) */}
-        <div className="md:hidden flex justify-end pt-3 pr-1">
+        {/* Actions: Theme toggle + Resume */}
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-2 text-white/85 hover:text-white transition-colors rounded-full bg-black/70 border border-white/15 hover:border-[#ff6b1a]/45"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg hover:border-signal/60 hover:text-signal transition-colors"
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <a
+            href={SOCIAL_LINKS.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg hover:border-signal/60 hover:bg-surface-subtle transition-colors"
+          >
+            <span>Resume</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-signal" />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="md:hidden w-9 h-9 inline-flex items-center justify-center rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg"
+          >
+            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
-      </motion.nav>
+      </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Drawer */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -20 }}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed top-[58px] left-0 right-0 z-40 md:hidden flex justify-center px-4"
+            className="md:hidden border-b border-border bg-bg/95 backdrop-blur-md overflow-hidden"
           >
-            <div className="w-full glass-effect p-4 shadow-2xl shadow-black/60 border-t border-[#ff6b1a]/20">
-              <div className="space-y-2">
-                {navItems.map((item) => (
-                  <button
-                    key={item.name}
-                    onClick={() => scrollToSection(item.href)}
-                    className={`block w-full text-left px-5 py-3 text-base font-medium tracking-wide transition-all duration-300 ${
-                      activeSection === item.href.slice(1)
-                        ? 'bg-[#ff6b1a]/12 text-[#ff6b1a] border border-[#ff6b1a]/45'
-                        : 'text-white/60 hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    {item.name}
-                  </button>
-                ))}
+            <div className="px-4 py-4 flex flex-col gap-1">
+              {navItems.map((item) => (
                 <a
-                  href={SOCIAL_LINKS.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full text-center px-5 py-3 text-base font-semibold tracking-wide bg-[#ff6b1a] text-black rounded-lg hover:bg-[#ffc247] transition-colors"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  key={item.name}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(item.href);
+                  }}
+                  className="text-left px-3 py-2.5 text-sm font-medium text-fg-muted hover:text-fg hover:bg-surface-subtle rounded-lg transition-colors"
                 >
-                  Download Resume
+                  {item.name}
                 </a>
-              </div>
+              ))}
+              <a
+                href={SOCIAL_LINKS.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg border border-border bg-surface text-fg"
+              >
+                <span>Resume</span>
+                <ArrowUpRight className="w-4 h-4 text-signal" />
+              </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </header>
   );
 }

@@ -3,189 +3,75 @@
 @tailwind utilities;
 
 :root {
-  /* Warm ember terminal palette */
-  --background: #080604;
-  --background-soft: #120c07;
-  --foreground: #f6f2ec;
-  --muted: #a89f92;
-  --line: #2a2018;
-  --accent: #ff6b1a;
-  --accent-strong: #ffc247;
-  --accent-soft: rgba(255, 107, 26, 0.18);
+  --bg: 250 250 250;
+  --surface: 255 255 255;
+  --surface-subtle: 244 244 245;
+  --border: 228 228 231;
+  --border-strong: 212 212 216;
+  --fg: 9 9 11;
+  --fg-muted: 82 82 91;
+  --fg-subtle: 113 113 122;
+  --accent: 9 9 11;
+  --accent-fg: 250 250 250;
+  --signal: 234 88 12;
+}
+
+.dark {
+  --bg: 9 9 11;
+  --surface: 17 17 20;
+  --surface-subtle: 24 24 27;
+  --border: 39 39 42;
+  --border-strong: 63 63 70;
+  --fg: 250 250 250;
+  --fg-muted: 161 161 170;
+  --fg-subtle: 113 113 122;
+  --accent: 250 250 250;
+  --accent-fg: 9 9 11;
+  --signal: 255 107 26;
 }
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
-  /* Better touch targets */
   -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  color: var(--foreground);
-  background: radial-gradient(900px circle at 12% 8%, rgba(255, 107, 26, 0.1), transparent 48%),
-    radial-gradient(800px circle at 88% 88%, rgba(255, 194, 71, 0.07), transparent 52%),
-    var(--background);
-  font-family: var(--font-sans), "Segoe UI", sans-serif;
-  /* Prevent horizontal scroll on mobile */
-  overflow-x: hidden;
-  /* Smooth font rendering */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
   scroll-behavior: smooth;
-  /* Prevent zoom on mobile */
   -webkit-text-size-adjust: 100%;
-  -moz-text-size-adjust: 100%;
-  -ms-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
-/* === TERMINAL CRT OVERLAY === */
-/* Scanlines + amber grid, painted above content but never intercepting input */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.34) 0, rgba(0, 0, 0, 0.34) 1px, transparent 1px, transparent 3px),
-    linear-gradient(rgba(255, 176, 80, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 176, 80, 0.05) 1px, transparent 1px);
-  background-size: 100% 3px, 80px 80px, 80px 80px;
+body {
+  background-color: rgb(var(--bg));
+  color: rgb(var(--fg));
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Vignette + slowly pulsing caret bloom, like a warm CRT warming up */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 90% at 50% 50%, transparent 42%, rgba(0, 0, 0, 0.55) 100%),
-    radial-gradient(460px 200px at 12% 88%, rgba(255, 107, 26, 0.12), transparent 70%);
-  animation: caret-bloom 4.5s ease-in-out infinite;
-}
-
-@keyframes caret-bloom {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.82;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-  }
+section {
+  scroll-margin-top: 5.5rem;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  /* === TYPOGRAPHY === */
-  .display-font {
-    font-family: var(--font-display), "Barlow Condensed", Impact, sans-serif;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-  }
-
-  .section-title {
-    font-family: var(--font-display), "Barlow Condensed", Impact, sans-serif;
-    font-weight: 800;
-    text-transform: uppercase;
-    font-size: clamp(2.4rem, 5.5vw, 4.5rem);
-    line-height: 1.0;
-    letter-spacing: 0.01em;
-  }
-
-  .section-subtitle {
-    color: var(--muted);
-    font-size: clamp(0.9rem, 2vw, 1.05rem);
-    font-weight: 400;
-  }
-
-  /* === LAYOUT === */
   .site-container {
-    max-width: 80rem;
+    max-width: 76rem;
     margin-left: auto;
     margin-right: auto;
   }
 
-  /* === HUD PANEL CARD === */
-  /* Dark background, single-pixel ember-tinted border, corner bracket accents */
-  .surface-card {
-    background: rgba(12, 9, 7, 0.96);
-    border: 1px solid rgba(255, 107, 26, 0.18);
-    position: relative;
+  .bento-card {
+    background-color: rgb(var(--surface));
+    border: 1px solid rgb(var(--border));
+    transition: border-color 0.2s ease, background-color 0.25s ease, transform 0.2s ease;
   }
 
-  .surface-card::before,
-  .surface-card::after {
-    content: '';
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: #ff6b1a;
-    border-style: solid;
-    opacity: 0.6;
+  .bento-card:hover {
+    border-color: rgb(var(--signal) / 0.45);
   }
 
-  .surface-card::before {
-    top: -1px;
-    left: -1px;
-    border-width: 2px 0 0 2px;
-  }
-
-  .surface-card::after {
-    bottom: -1px;
-    right: -1px;
-    border-width: 0 2px 2px 0;
-  }
-
-  .surface-card:hover {
-    border-color: rgba(255, 107, 26, 0.42);
-  }
-
-  .surface-card:hover::before,
-  .surface-card:hover::after {
-    opacity: 1;
-  }
-
-  /* === ACCENT === */
-  .accent-line {
-    background: linear-gradient(90deg, transparent, #ff6b1a, #ffc247, transparent);
-  }
-
-  /* === NAVBAR GLASS === */
-  .glass-effect {
-    background: rgba(10, 7, 5, 0.92);
-    border: 1px solid rgba(255, 107, 26, 0.22);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 0 0 transparent;
-  }
-
-  .glass-effect:hover {
-    border-color: rgba(255, 194, 71, 0.4);
-  }
-
-  /* === TOUCH === */
-  .touch-manipulation {
-    touch-action: manipulation;
-  }
-
-  /* === HORIZONTAL SHELF RAIL === */
-  /* Scroll stays usable (swipe + keyboard arrows), scrollbar stays hidden */
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -193,25 +79,5 @@ body::after {
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
-  }
-
-  section {
-    scroll-margin-top: 5rem;
-  }
-
-  @media (max-width: 768px) {
-    section {
-      scroll-margin-top: 4rem;
-    }
-
-    .glass-effect {
-      background: rgba(10, 7, 5, 0.96);
-    }
-
-    * {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.2s !important;
-    }
   }
 }

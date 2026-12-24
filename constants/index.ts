@@ -48,7 +48,7 @@ export const PROJECTS: Project[] = [
     id: "thirdeye",
     title: "ThirdEye",
     description: "THIRD EYE: Intelligent Crowd Safety System. THIRD EYE is a real-time monitoring platform engineered to enhance safety and situational awareness in public environments. The system leverages integrated edge hardware and AI NPU acceleration to process multi-modal sensor inputs, enabling the tracking of crowd dynamics and the identification of anomalies for proactive management. Currently in the early stages of development, the platform features a centralized dashboard designed to visualize live system telemetry and performance analytics through a refined, user-centric interface.",
-    image: "/projects/thirdeye.png",
+    image: "/projects/thirdeye.jpg",
     technologies: ["Hardware + Software", "AI NPU Acceleration", "Edge Computing", "Multi-Modal Sensors", "Real-Time Dashboard", "Final Year Project"],
     githubUrl: "https://github.com/NamanGaonkar/THIRDEYE-ShowCase",
     liveUrl: "https://thirdeye-show-case.vercel.app/",
@@ -83,13 +83,22 @@ export const PROJECTS: Project[] = [
     featured: true
   },
   {
-    id: "cypher-wav",
-    title: "CYPHER.WAV",
-    description: "Cyberpunk-inspired standalone desktop music streamer with instant search and real-time playback, built with a custom PyQt6 interface and threaded background processing.",
-    image: "/projects/cypher.png",
-    technologies: ["Python 3", "PyQt6", "PyQt6 Multimedia", "yt-dlp", "QThreads", "QSS", "Mutagen/JSON"],
-    githubUrl: "https://github.com/NamanGaonkar/CYPHER.WAV",
-    liveUrl: "https://drive.google.com/file/d/18kY3kNcaEbP6YSQT9huXMKu8OxtuXpUb/view?usp=sharing",
+    id: "genosha",
+    title: "GENOSHA",
+    description: "A full-stack freelancer marketplace platform built for the gig economy. Clients post jobs, freelancers submit proposals, and both parties collaborate through real-time chat, milestone tracking, and video calls.",
+    image: "/projects/genosha.png",
+    technologies: ["React", "Node.js", "PostgreSQL", "Real-Time Chat", "Milestone Tracking", "Video Calls"],
+    githubUrl: "",
+    liveUrl: "https://genosha-inf-260.vercel.app/",
+    featured: true
+  },
+  {
+    id: "utsavdesk-ai",
+    title: "UtsavDesk AI",
+    description: "A full-stack platform built to automate festival marketing creatives and customized greeting cards for brands and creators. Users can generate on-brand high-resolution visuals and marketing copy in seconds instead of designing from scratch or hiring agencies for each holiday.",
+    image: "/projects/utsavdesk.png",
+    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "REST APIs", "Groq API", "HTML5 Canvas"],
+    githubUrl: "",
     featured: true
   },
   {
@@ -141,31 +150,22 @@ export const PROJECTS: Project[] = [
     featured: true
   },
   {
-    id: "utsavdesk-ai",
-    title: "UtsavDesk AI",
-    description: "A full-stack platform built to automate festival marketing creatives and customized greeting cards for brands and creators. Users can generate on-brand high-resolution visuals and marketing copy in seconds instead of designing from scratch or hiring agencies for each holiday.",
-    image: "/projects/utsavdesk.png",
-    technologies: ["React", "TypeScript", "Vite", "Tailwind CSS", "Node.js", "Express", "PostgreSQL", "REST APIs", "Groq API", "HTML5 Canvas"],
-    githubUrl: "",
-    featured: true
-  },
-  {
-    id: "genosha",
-    title: "GENOSHA",
-    description: "A full-stack freelancer marketplace platform built for the gig economy. Clients post jobs, freelancers submit proposals, and both parties collaborate through real-time chat, milestone tracking, and video calls.",
-    image: "/projects/genosha.png",
-    technologies: ["React", "Node.js", "PostgreSQL", "Real-Time Chat", "Milestone Tracking", "Video Calls"],
-    githubUrl: "",
-    liveUrl: "https://genosha-inf-260.vercel.app/",
-    featured: true
-  },
-  {
     id: "unipass",
     title: "UniPass",
     description: "Real-time smart attendance system with secure, time-bound QR sessions for classroom check-ins, instant dashboard updates, and duplicate-mark prevention.",
     image: "/projects/unipass.png",
     technologies: ["React", "Vite", "Tailwind CSS", "React Native CLI", "Expo", "Node.js", "Express", "REST APIs", "SHA Validation", "JSON DB"],
     githubUrl: "https://github.com/NamanGaonkar/Unipass---QR-based-App-For-University",
+    featured: true
+  },
+  {
+    id: "cypher-wav",
+    title: "CYPHER.WAV",
+    description: "Cyberpunk-inspired standalone desktop music streamer with instant search and real-time playback, built with a custom PyQt6 interface and threaded background processing.",
+    image: "/projects/cypher.png",
+    technologies: ["Python 3", "PyQt6", "PyQt6 Multimedia", "yt-dlp", "QThreads", "QSS", "Mutagen/JSON"],
+    githubUrl: "https://github.com/NamanGaonkar/CYPHER.WAV",
+    liveUrl: "https://drive.google.com/file/d/18kY3kNcaEbP6YSQT9huXMKu8OxtuXpUb/view?usp=sharing",
     featured: true
   },
   {
