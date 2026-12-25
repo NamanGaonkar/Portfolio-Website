@@ -10,9 +10,26 @@ import { useTheme } from '@/components/ThemeProvider';
 
 export default function Hero() {
   const { theme } = useTheme();
-  // Default to Photo BG so battery-powered laptops have zero camera/canvas overhead on load
+  const [isDesktop, setIsDesktop] = useState(false);
+  // Default to Photo BG so battery-powered devices have zero camera/canvas overhead on load
   const [camEnabled, setCamEnabled] = useState(false);
   const [camReady, setCamReady] = useState(false);
+
+  // Ensure WebcamPixelGrid can ONLY mount on desktop (>= 1024px) — never on phones
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => {
+      const desktop = mq.matches;
+      setIsDesktop(desktop);
+      if (!desktop) {
+        setCamEnabled(false);
+        setCamReady(false);
+      }
+    };
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   const handleWebcamReady = useCallback(() => {
     setCamReady(true);
@@ -36,11 +53,11 @@ export default function Hero() {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, [camEnabled]);
 
-  const isCamVisible = camEnabled && camReady;
+  const isCamVisible = isDesktop && camEnabled && camReady;
 
   const handleToggleBg = () => {
+    if (!isDesktop) return;
     if (camEnabled) {
-      // Unmount immediately so camera LED & requestAnimationFrame loop stop 100%
       setCamEnabled(false);
       setCamReady(false);
     } else {
@@ -52,7 +69,6 @@ export default function Hero() {
     <section className="relative lg:min-h-screen flex flex-col justify-center overflow-hidden border-b border-border bg-bg">
       {/* Desktop Portrait + Optional On-Demand Live Webcam Pixel Grid */}
       <div className="hidden lg:block absolute inset-0 z-0 overflow-hidden">
-        {/* Base portrait photo */}
         <div
           className={`relative w-full h-full lg:scale-[1.22] lg:translate-x-[8%] xl:translate-x-[9%] origin-center transition-opacity duration-500 ease-out ${
             isCamVisible ? 'opacity-0' : 'opacity-100'
@@ -68,8 +84,8 @@ export default function Hero() {
           />
         </div>
 
-        {/* Live Webcam Pixel Grid — only mounted when user enables Cam BG */}
-        {camEnabled && (
+        {/* Live Webcam Pixel Grid — strictly desktop-only and mounted only when toggled on */}
+        {isDesktop && camEnabled && (
           <div
             className={`absolute inset-0 transition-opacity duration-500 ease-out pointer-events-none ${
               camReady ? 'opacity-100' : 'opacity-0'
@@ -129,32 +145,35 @@ export default function Hero() {
         />
       </div>
 
-      {/* Foreground Content */}
-      <div className="site-container w-full relative z-10 px-4 sm:px-6 pt-20 pb-12 lg:py-32">
-        {/* Mobile Clean Framed Portrait */}
-        <div className="lg:hidden relative w-full aspect-[4/3] sm:aspect-[16/10] rounded-2xl overflow-hidden border border-border bg-surface-subtle mb-7">
-          <Image
-            src="/naman-hero.jpg"
-            alt="Naman Gaonkar portrait"
-            fill
-            priority
-            quality={90}
-            className="object-cover object-[50%_22%]"
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-16 dark:opacity-0 pointer-events-none"
-            style={{
-              background: 'linear-gradient(0deg, rgb(250 250 250 / 0.5) 0%, transparent 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-x-0 bottom-0 h-16 opacity-0 dark:opacity-100 pointer-events-none"
-            style={{
-              background: 'linear-gradient(0deg, rgb(9 9 11 / 0.6) 0%, transparent 100%)',
-            }}
-          />
-        </div>
+      {/* Mobile Full-Bleed Top Editorial Banner (Option A) */}
+      <div className="lg:hidden relative w-full h-[46vh] min-h-[300px] max-h-[420px] overflow-hidden bg-surface-subtle">
+        <Image
+          src="/naman-hero.jpg"
+          alt="Naman Gaonkar portrait"
+          fill
+          priority
+          quality={90}
+          className="object-cover object-[50%_20%]"
+        />
+        {/* Seamless bottom feather into page background (Light & Dark) */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-28 dark:opacity-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(0deg, rgb(250 250 250) 0%, rgb(250 250 250 / 0.72) 45%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-28 opacity-0 dark:opacity-100 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(0deg, rgb(9 9 11) 0%, rgb(9 9 11 / 0.75) 45%, transparent 100%)',
+          }}
+        />
+      </div>
 
+      {/* Foreground Content */}
+      <div className="site-container w-full relative z-10 px-4 sm:px-6 -mt-6 pb-12 lg:mt-0 lg:py-32">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -206,24 +225,26 @@ export default function Hero() {
               <Mail className="w-4 h-4 text-signal" />
               <span>Get in touch</span>
             </a>
-            <button
-              type="button"
-              onClick={handleToggleBg}
-              aria-label={camEnabled ? 'Switch to portrait background' : 'Enable live webcam pixel grid'}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border bg-surface/95 text-xs font-medium text-fg-muted hover:text-fg hover:border-signal/50 transition-colors"
-            >
-              {camEnabled ? (
-                <>
-                  <Camera className="w-3.5 h-3.5 text-signal" />
-                  <span>{camReady ? 'Cam BG On' : 'Starting Cam...'}</span>
-                </>
-              ) : (
-                <>
-                  <CameraOff className="w-3.5 h-3.5" />
-                  <span>Cam BG</span>
-                </>
-              )}
-            </button>
+            {isDesktop && (
+              <button
+                type="button"
+                onClick={handleToggleBg}
+                aria-label={camEnabled ? 'Switch to portrait background' : 'Enable live webcam pixel grid'}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border bg-surface/95 text-xs font-medium text-fg-muted hover:text-fg hover:border-signal/50 transition-colors"
+              >
+                {camEnabled ? (
+                  <>
+                    <Camera className="w-3.5 h-3.5 text-signal" />
+                    <span>{camReady ? 'Cam BG On' : 'Starting Cam...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <CameraOff className="w-3.5 h-3.5" />
+                    <span>Cam BG</span>
+                  </>
+                )}
+              </button>
+            )}
           </div>
         </motion.div>
       </div>
