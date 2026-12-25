@@ -3,10 +3,12 @@ export interface Project {
   title: string;
   description: string;
   image: string;
+  gallery?: { label: string; src: string }[];
   technologies: string[];
   githubUrl: string;
   liveUrl?: string;
   featured?: boolean;
+  studioExclusive?: boolean;
 }
 
 export interface Experience {
@@ -57,11 +59,32 @@ export const PROJECTS: Project[] = [
   {
     id: "whis",
     title: "WHIS",
-    description: "A hyper-lean, token-surgical AI coding CLI with an ember-on-black TUI. Built in Go with Bubble Tea and Lip Gloss, WHIS supports local Ollama models and remote DeepSeek, Anthropic, OpenAI, and OpenRouter providers, with concurrent tools, browser automation, session recovery, and safe terminal workflows.",
+    description: "A hyper-lean, token-surgical AI coding assistant available as both an ember-on-black Go CLI (Bubble Tea & Lip Gloss) and a clean Desktop workspace. Supports local Ollama models and remote DeepSeek, Anthropic, OpenAI, and OpenRouter providers with concurrent tools, browser automation, session recovery, and safe terminal workflows.",
     image: "/projects/whis.png",
-    technologies: ["Go", "Bubble Tea", "Lip Gloss", "Ollama", "AI Coding CLI", "Browser Automation", "TUI"],
+    technologies: ["Go", "Desktop + CLI", "Bubble Tea", "Ollama", "AI Coding Agent", "Browser Automation", "TUI"],
     githubUrl: "https://github.com/NamanGaonkar/WHIS---CLi-coder",
-    featured: true
+    featured: true,
+    studioExclusive: true
+  },
+  {
+    id: "conclave",
+    title: "Conclave",
+    description: "A local-first desktop workspace that turns coding agents into a collaborative virtual office, coordinating parallel work while keeping execution, memory, and control on your machine with zero telemetry. Supports Claude Code, Codex, Cursor, Grok, Kimi, Antigravity, and custom CLIs.",
+    image: "/projects/conclave.jpg",
+    technologies: ["Electron", "React", "Pixi.js", "Monaco", "xterm.js", "SQLite", "Multi-Agent", "Local-First"],
+    githubUrl: "",
+    featured: true,
+    studioExclusive: true
+  },
+  {
+    id: "visionx-ide",
+    title: "VisionX IDE",
+    description: "A high-velocity autonomous AI-powered Code-OSS developer workspace for Windows x64 featuring a liquid glass interface, BYOK AI model discovery (OpenRouter, OpenAI, Anthropic, Gemini, DeepSeek, Groq, and Ollama), and a privacy-first Open VSX extension ecosystem.",
+    image: "/projects/visionx.png",
+    technologies: ["Code-OSS", "BYOK AI", "Open VSX", "OpenRouter", "Ollama", "Windows x64", "Liquid Glass UI"],
+    githubUrl: "",
+    featured: true,
+    studioExclusive: true
   },
   {
     id: "cerebro",
@@ -70,7 +93,46 @@ export const PROJECTS: Project[] = [
     image: "/projects/cerebro.png",
     technologies: ["Go", "Bubble Tea", "Lip Gloss", "CLI", "Concurrency", "TUI"],
     githubUrl: "https://github.com/NamanGaonkar/CEREBRO",
-    featured: true
+    featured: true,
+    studioExclusive: true
+  },
+  {
+    id: "whis-stream",
+    title: "Whis Stream",
+    description: "A high-performance cross-platform media platform (Desktop + Mobile) for movies, series, and anime with a cinematic browsing experience and privacy-first playback. Features TMDB-powered catalog metadata, automatic source failover, hardware decoding, and built-in ad and tracker blocking.",
+    image: "/projects/whis-stream.jpg",
+    gallery: [
+      { label: "Desktop", src: "/projects/whis-stream.jpg" },
+      { label: "Mobile", src: "/projects/whis-stream-mobile.jpg" }
+    ],
+    technologies: ["Desktop + Mobile", "TMDB API", "Hardware Decoding", "Source Failover", "Privacy-First", "Ad Blocker"],
+    githubUrl: "",
+    featured: true,
+    studioExclusive: true
+  },
+  {
+    id: "whis-beats",
+    title: "Whis Beats",
+    description: "A blazingly fast music player across Desktop (Rust & GPUI for GPU-accelerated native performance) and Mobile, supporting streaming services, synced lyrics, and local audio libraries with powerful CLI integration.",
+    image: "/projects/whis-beats.jpg",
+    gallery: [
+      { label: "Desktop (Rust + GPUI)", src: "/projects/whis-beats.jpg" },
+      { label: "Mobile", src: "/projects/whis-beats-mobile.jpg" }
+    ],
+    technologies: ["Rust", "GPUI", "Desktop + Mobile", "CLI Integration", "Synced Lyrics", "Audio Streaming"],
+    githubUrl: "",
+    featured: true,
+    studioExclusive: true
+  },
+  {
+    id: "arcadex",
+    title: "ArcadeX",
+    description: "A new way to play on Windows — discover and launch legally available, free-to-play, open-source, and owned games with less friction and no login required. Currently in active development and testing.",
+    image: "/projects/arcadex.jpg",
+    technologies: ["Windows", "Desktop Launcher", "Game Discovery", "In Development"],
+    githubUrl: "",
+    featured: true,
+    studioExclusive: true
   },
   {
     id: "terrapulse",

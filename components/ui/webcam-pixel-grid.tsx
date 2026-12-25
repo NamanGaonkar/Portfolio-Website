@@ -73,6 +73,7 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
   const previousFrameRef = useRef<Uint8ClampedArray | null>(null);
   const pixelDataRef = useRef<PixelData[][]>([]);
   const animationRef = useRef<number>(0);
+  const lastFrameTimeRef = useRef<number>(0);
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showErrorPopup, setShowErrorPopup] = useState(true);
@@ -153,8 +154,15 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
     };
   }, [requestCameraAccess]);
 
-  // Main render loop
+  // Main render loop (throttled to ~18fps for smooth battery performance)
   const render = useCallback(() => {
+    const now = performance.now();
+    if (now - lastFrameTimeRef.current < 55) {
+      animationRef.current = requestAnimationFrame(render);
+      return;
+    }
+    lastFrameTimeRef.current = now;
+
     const video = videoRef.current;
     const processingCanvas = processingCanvasRef.current;
     const displayCanvas = displayCanvasRef.current;
@@ -174,9 +182,9 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
       return;
     }
 
-    // Set processing canvas size to grid dimensions
-    processingCanvas.width = gridCols;
-    processingCanvas.height = gridRows;
+    // Only resize processing canvas when dimensions actually change
+    if (processingCanvas.width !== gridCols) processingCanvas.width = gridCols;
+    if (processingCanvas.height !== gridRows) processingCanvas.height = gridRows;
 
     // Draw video to processing canvas (scaled down)
     procCtx.save();
@@ -358,15 +366,17 @@ export const WebcamPixelGrid: React.FC<WebcamPixelGridProps> = ({
           cellSize - gap,
         );
 
-        // Draw light border around top face
-        dispCtx.strokeStyle = `rgba(${borderRGB.r}, ${borderRGB.g}, ${borderRGB.b}, ${borderOpacity + elevation * 0.008})`;
-        dispCtx.lineWidth = 0.5;
-        dispCtx.strokeRect(
-          x + gap / 2 + offsetX,
-          y + gap / 2 + offsetY,
-          cellSize - gap,
-          cellSize - gap,
-        );
+        // Draw light border around top face only when visible
+        if (borderOpacity > 0) {
+          dispCtx.strokeStyle = `rgba(${borderRGB.r}, ${borderRGB.g}, ${borderRGB.b}, ${borderOpacity + elevation * 0.008})`;
+          dispCtx.lineWidth = 0.5;
+          dispCtx.strokeRect(
+            x + gap / 2 + offsetX,
+            y + gap / 2 + offsetY,
+            cellSize - gap,
+            cellSize - gap,
+          );
+        }
       }
     }
 

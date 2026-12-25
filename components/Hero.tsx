@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowDownRight, Mail, Camera, CameraOff } from 'lucide-react';
@@ -10,39 +10,51 @@ import { useTheme } from '@/components/ThemeProvider';
 
 export default function Hero() {
   const { theme } = useTheme();
-  const [camMounted, setCamMounted] = useState(true);
-  const [showCam, setShowCam] = useState(true);
+  // Default to Photo BG so battery-powered laptops have zero camera/canvas overhead on load
+  const [camEnabled, setCamEnabled] = useState(false);
   const [camReady, setCamReady] = useState(false);
 
-  // Stable callbacks so WebcamPixelGrid never re-initializes on parent re-renders
   const handleWebcamReady = useCallback(() => {
     setCamReady(true);
   }, []);
 
   const handleWebcamError = useCallback(() => {
     setCamReady(false);
-    setCamMounted(false);
-    setShowCam(false);
+    setCamEnabled(false);
   }, []);
 
-  const isCamVisible = camMounted && showCam && camReady;
+  // Automatically turn off camera if the user switches tabs to save battery
+  useEffect(() => {
+    if (!camEnabled) return;
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        setCamEnabled(false);
+        setCamReady(false);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [camEnabled]);
+
+  const isCamVisible = camEnabled && camReady;
 
   const handleToggleBg = () => {
-    if (!camMounted) {
-      setCamMounted(true);
-      setShowCam(true);
+    if (camEnabled) {
+      // Unmount immediately so camera LED & requestAnimationFrame loop stop 100%
+      setCamEnabled(false);
+      setCamReady(false);
     } else {
-      setShowCam((prev) => !prev);
+      setCamEnabled(true);
     }
   };
 
   return (
     <section className="relative lg:min-h-screen flex flex-col justify-center overflow-hidden border-b border-border bg-bg">
-      {/* Desktop Portrait Fallback + Live Webcam Pixel Grid */}
+      {/* Desktop Portrait + Optional On-Demand Live Webcam Pixel Grid */}
       <div className="hidden lg:block absolute inset-0 z-0 overflow-hidden">
-        {/* Base portrait photo (crossfades smoothly with webcam grid) */}
+        {/* Base portrait photo */}
         <div
-          className={`relative w-full h-full lg:scale-[1.22] lg:translate-x-[8%] xl:translate-x-[9%] origin-center transition-opacity duration-700 ease-in-out ${
+          className={`relative w-full h-full lg:scale-[1.22] lg:translate-x-[8%] xl:translate-x-[9%] origin-center transition-opacity duration-500 ease-out ${
             isCamVisible ? 'opacity-0' : 'opacity-100'
           }`}
         >
@@ -51,32 +63,32 @@ export default function Hero() {
             alt="Naman Gaonkar portrait"
             fill
             priority
-            quality={92}
+            quality={90}
             className="object-cover object-[50%_20%]"
           />
         </div>
 
-        {/* Live Webcam Pixel Grid — kept mounted once active for instant crossfade */}
-        {camMounted && (
+        {/* Live Webcam Pixel Grid — only mounted when user enables Cam BG */}
+        {camEnabled && (
           <div
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none ${
-              isCamVisible ? 'opacity-100' : 'opacity-0'
+            className={`absolute inset-0 transition-opacity duration-500 ease-out pointer-events-none ${
+              camReady ? 'opacity-100' : 'opacity-0'
             }`}
           >
             <WebcamPixelGrid
-              gridCols={60}
-              gridRows={40}
-              maxElevation={50}
+              gridCols={32}
+              gridRows={22}
+              maxElevation={18}
               motionSensitivity={0.25}
               elevationSmoothing={0.2}
               colorMode="webcam"
               backgroundColor={theme === 'dark' ? '#09090b' : '#fafafa'}
               mirror={true}
-              gapRatio={0.05}
+              gapRatio={0.08}
               invertColors={false}
               darken={theme === 'dark' ? 0.55 : 0.15}
               borderColor={theme === 'dark' ? '#ffffff' : '#09090b'}
-              borderOpacity={0.06}
+              borderOpacity={0}
               className="w-full h-full"
               onWebcamReady={handleWebcamReady}
               onWebcamError={handleWebcamError}
@@ -146,12 +158,12 @@ export default function Hero() {
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="max-w-lg"
         >
           {/* Status indicator */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-surface/90 backdrop-blur-md text-xs font-medium text-fg-muted mb-5">
-            <span className="w-2 h-2 rounded-full bg-signal animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-surface/95 text-xs font-medium text-fg-muted mb-5">
+            <span className="w-2 h-2 rounded-full bg-signal" />
             <span>Open to engineering roles &amp; collaborations · Goa, India</span>
           </div>
 
@@ -165,15 +177,15 @@ export default function Hero() {
             {PERSONAL_INFO.headline}
           </p>
 
-          {/* Disciplines — never split a role mid-phrase */}
+          {/* Disciplines */}
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-fg-subtle mb-7">
-            <span className="px-2.5 py-1 rounded-md bg-surface/80 border border-border whitespace-nowrap">
+            <span className="px-2.5 py-1 rounded-md bg-surface/90 border border-border whitespace-nowrap">
               Full-Stack &amp; Android
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-surface/80 border border-border whitespace-nowrap">
+            <span className="px-2.5 py-1 rounded-md bg-surface/90 border border-border whitespace-nowrap">
               AI/ML Systems
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-surface/80 border border-border whitespace-nowrap">
+            <span className="px-2.5 py-1 rounded-md bg-surface/90 border border-border whitespace-nowrap">
               Embedded Hardware
             </span>
           </div>
@@ -189,7 +201,7 @@ export default function Hero() {
             </a>
             <a
               href="#contact"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg text-sm font-medium hover:border-signal/50 hover:bg-surface-subtle transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-surface/95 text-fg text-sm font-medium hover:border-signal/50 hover:bg-surface-subtle transition-colors"
             >
               <Mail className="w-4 h-4 text-signal" />
               <span>Get in touch</span>
@@ -197,18 +209,18 @@ export default function Hero() {
             <button
               type="button"
               onClick={handleToggleBg}
-              aria-label={isCamVisible ? 'Switch to portrait background' : 'Enable live webcam pixel grid'}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border bg-surface/90 backdrop-blur-md text-xs font-medium text-fg-muted hover:text-fg hover:border-signal/50 transition-colors"
+              aria-label={camEnabled ? 'Switch to portrait background' : 'Enable live webcam pixel grid'}
+              className="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-border bg-surface/95 text-xs font-medium text-fg-muted hover:text-fg hover:border-signal/50 transition-colors"
             >
-              {isCamVisible ? (
+              {camEnabled ? (
                 <>
                   <Camera className="w-3.5 h-3.5 text-signal" />
-                  <span>Cam BG</span>
+                  <span>{camReady ? 'Cam BG On' : 'Starting Cam...'}</span>
                 </>
               ) : (
                 <>
                   <CameraOff className="w-3.5 h-3.5" />
-                  <span>Photo BG</span>
+                  <span>Cam BG</span>
                 </>
               )}
             </button>

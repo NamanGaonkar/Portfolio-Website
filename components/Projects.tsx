@@ -18,7 +18,12 @@ const CATEGORIES: { id: Category; label: string }[] = [
 const PROJECT_CATEGORY_MAP: Record<string, Category[]> = {
   thirdeye: ['systems'],
   whis: ['systems', 'cli'],
+  conclave: ['systems', 'cli'],
+  'visionx-ide': ['systems', 'cli'],
   cerebro: ['cli'],
+  'whis-stream': ['cli'],
+  'whis-beats': ['cli'],
+  arcadex: ['cli'],
   terrapulse: ['systems', 'fullstack'],
   'cypher-wav': ['cli'],
   'stratos-f1': ['cli'],
@@ -45,6 +50,7 @@ interface StatusMeta {
 
 const STATUS_MAP: Record<string, StatusMeta> = {
   thirdeye: { label: 'In Progress', dot: 'bg-amber-500' },
+  arcadex: { label: 'In Development', dot: 'bg-amber-500' },
   trackify: { label: 'In Progress', dot: 'bg-amber-500' },
   clipstack: { label: 'In Progress', dot: 'bg-amber-500' },
   'nrg-industries': { label: 'Internship', dot: 'bg-blue-500' },
@@ -61,6 +67,15 @@ const STATUS_MAP: Record<string, StatusMeta> = {
 };
 
 const FEATURED_DEFAULT_COUNT = 8;
+
+function SubzeroBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-signal/35 bg-signal/10 text-[10px] font-mono font-semibold tracking-wider uppercase text-signal shrink-0">
+      <span className="w-1.5 h-1.5 rounded-full bg-signal" />
+      <span>SUBZERO STUDIO</span>
+    </span>
+  );
+}
 
 function StatusPill({ id }: { id: string }) {
   const status = STATUS_MAP[id];
@@ -123,6 +138,11 @@ export default function Projects() {
   const [activeCategory, setActiveCategory] = useState<Category>('all');
   const [showAll, setShowAll] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeGalleryIndex, setActiveGalleryIndex] = useState(0);
+
+  useEffect(() => {
+    setActiveGalleryIndex(0);
+  }, [selectedProject]);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'all') return PROJECTS;
@@ -236,11 +256,14 @@ export default function Projects() {
                   </div>
                   <div className="md:col-span-6 p-6 sm:p-7 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <span className="font-mono text-[11px] text-fg-subtle">
                           Featured Build
                         </span>
-                        <StatusPill id={project.id} />
+                        <div className="flex items-center gap-1.5">
+                          {project.studioExclusive && <SubzeroBadge />}
+                          <StatusPill id={project.id} />
+                        </div>
                       </div>
                       <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-fg mb-2.5 group-hover:underline decoration-border-strong underline-offset-4">
                         {project.title}
@@ -304,6 +327,11 @@ export default function Projects() {
                     </div>
                   </div>
                   <div className="p-5">
+                    {project.studioExclusive && (
+                      <div className="mb-2">
+                        <SubzeroBadge />
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <h3 className="text-base font-semibold tracking-tight text-fg group-hover:underline decoration-border-strong underline-offset-4 line-clamp-1">
                         {project.title}
@@ -394,10 +422,36 @@ export default function Projects() {
             >
               <div className="relative aspect-[16/9] bg-surface-subtle border-b border-border overflow-hidden">
                 <ProjectImage
-                  src={selectedProject.image}
+                  src={
+                    selectedProject.gallery?.[activeGalleryIndex]?.src ??
+                    selectedProject.image
+                  }
                   alt={selectedProject.title}
                   sizes="(max-width: 768px) 100vw, 672px"
+                  className={
+                    selectedProject.gallery?.[activeGalleryIndex]?.label === 'Mobile'
+                      ? 'object-contain bg-black/90'
+                      : ''
+                  }
                 />
+                {selectedProject.gallery && selectedProject.gallery.length > 1 && (
+                  <div className="absolute bottom-3 left-3 inline-flex items-center gap-1 p-1 rounded-lg bg-bg/90 border border-border shadow-sm">
+                    {selectedProject.gallery.map((item, idx) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => setActiveGalleryIndex(idx)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                          activeGalleryIndex === idx
+                            ? 'bg-signal text-white'
+                            : 'text-fg-muted hover:text-fg'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
@@ -416,7 +470,10 @@ export default function Projects() {
                   >
                     {selectedProject.title}
                   </h3>
-                  <StatusPill id={selectedProject.id} />
+                  <div className="flex items-center gap-1.5">
+                    {selectedProject.studioExclusive && <SubzeroBadge />}
+                    <StatusPill id={selectedProject.id} />
+                  </div>
                 </div>
 
                 <p className="text-sm sm:text-base text-fg-muted leading-relaxed mb-6">
