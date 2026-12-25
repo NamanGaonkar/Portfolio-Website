@@ -62,36 +62,25 @@ export default function Navbar() {
   };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 border-b ${
-        isScrolled
-          ? 'bg-bg/90 backdrop-blur-md border-border shadow-sm'
-          : 'bg-bg/70 backdrop-blur-md border-border/50'
-      }`}
-    >
-      <div className="site-container px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        {/* Wordmark */}
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToSection('#home');
-          }}
-          className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-fg hover:opacity-80 transition-opacity"
+    <header className="fixed top-4 left-0 right-0 z-50 px-4 pointer-events-none">
+      {/* Desktop Centered Floating Pill */}
+      <div className="hidden md:flex justify-center">
+        <nav
+          aria-label="Primary"
+          className={`pointer-events-auto inline-flex items-center gap-1 rounded-full border px-2 py-1.5 backdrop-blur-md transition-all duration-200 ${
+            isScrolled
+              ? 'bg-bg/90 border-border shadow-md'
+              : 'bg-bg/75 border-border/80 shadow-sm'
+          }`}
         >
-          <span className="w-2 h-2 rounded-full bg-signal" />
-          <span>Naman Gaonkar</span>
-        </a>
-
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
           {navItems.map((item) => {
             const isActive = activeSection === item.href.slice(1);
             return (
               <button
                 key={item.name}
+                type="button"
                 onClick={() => scrollToSection(item.href)}
-                className={`px-3.5 py-1.5 text-sm rounded-lg transition-colors ${
+                className={`px-3.5 py-1.5 text-sm rounded-full transition-colors ${
                   isActive
                     ? 'text-fg font-medium bg-surface-subtle'
                     : 'text-fg/75 hover:text-fg hover:bg-surface-subtle/60'
@@ -101,15 +90,14 @@ export default function Navbar() {
               </button>
             );
           })}
-        </nav>
 
-        {/* Actions: Theme toggle + Resume */}
-        <div className="flex items-center gap-2">
+          <span className="w-px h-4 bg-border mx-1" aria-hidden="true" />
+
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="w-9 h-9 inline-flex items-center justify-center rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg hover:border-signal/60 hover:text-signal transition-colors"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-full text-fg/80 hover:text-signal hover:bg-surface-subtle transition-colors"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -118,34 +106,48 @@ export default function Navbar() {
             href={SOCIAL_LINKS.resume}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg hover:border-signal/60 hover:bg-surface-subtle transition-colors"
+            className="inline-flex items-center gap-1 px-3.5 py-1.5 text-sm font-medium rounded-full border border-border bg-surface text-fg hover:border-signal/60 hover:bg-surface-subtle transition-colors"
           >
             <span>Resume</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-signal" />
           </a>
+        </nav>
+      </div>
+
+      {/* Mobile Compact Floating Pill (Top Right) */}
+      <div className="md:hidden flex justify-end">
+        <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full border border-border bg-bg/85 backdrop-blur-md p-1 shadow-sm">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-fg hover:text-signal hover:bg-surface-subtle transition-colors"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
 
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
-            className="md:hidden w-9 h-9 inline-flex items-center justify-center rounded-lg border border-border bg-surface/90 backdrop-blur-md text-fg"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full text-fg hover:bg-surface-subtle transition-colors"
           >
             {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Floating Dropdown */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden border-b border-border bg-bg/95 backdrop-blur-md overflow-hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="md:hidden pointer-events-auto mt-2 ml-auto max-w-xs rounded-2xl border border-border bg-bg/95 backdrop-blur-md shadow-xl overflow-hidden"
           >
-            <div className="px-4 py-4 flex flex-col gap-1">
+            <div className="p-2 flex flex-col gap-1">
               {navItems.map((item) => (
                 <a
                   key={item.name}
@@ -154,7 +156,7 @@ export default function Navbar() {
                     e.preventDefault();
                     scrollToSection(item.href);
                   }}
-                  className="text-left px-3 py-2.5 text-sm font-medium text-fg-muted hover:text-fg hover:bg-surface-subtle rounded-lg transition-colors"
+                  className="text-left px-3.5 py-2.5 text-sm font-medium text-fg-muted hover:text-fg hover:bg-surface-subtle rounded-xl transition-colors"
                 >
                   {item.name}
                 </a>
@@ -163,7 +165,7 @@ export default function Navbar() {
                 href={SOCIAL_LINKS.resume}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-lg border border-border bg-surface text-fg"
+                className="mt-1 inline-flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-xl border border-border bg-surface text-fg"
               >
                 <span>Resume</span>
                 <ArrowUpRight className="w-4 h-4 text-signal" />
